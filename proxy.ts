@@ -26,7 +26,9 @@ export async function proxy(request: NextRequest) {
 
   const isPublicRoute =
     request.nextUrl.pathname === '/login' ||
-    request.nextUrl.pathname === '/signup'
+    request.nextUrl.pathname === '/signup' ||
+    request.nextUrl.pathname === '/cgu' ||
+    request.nextUrl.pathname === '/politique-de-confidentialite'
 
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone()

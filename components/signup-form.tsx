@@ -119,9 +119,9 @@ export function SignupForm({
 
         <FieldDescription className="px-6 text-center">
             En continuant, vous acceptez les{' '}
-            <a href="#" className="underline underline-offset-4">CGU</a>{' '}
+            <a href="/cgu" className="underline underline-offset-4">CGU</a>{' '}
             et la{' '}
-            <a href="#" className="underline underline-offset-4">politique de confidentialité</a>.
+            <a href="/politique-de-confidentialite" className="underline underline-offset-4">politique de confidentialité</a>.
         </FieldDescription>
     </div>
   )
