@@ -110,6 +110,15 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+// Convertit un lien de partage Google Drive (.../file/d/ID/view, ?id=ID, ...)
+// en URL d'aperçu Drive : s'affiche inline dans le navigateur (pas de
+// téléchargement, pas de redirection vers l'app Google Drive).
+function getDriveViewUrl(url: string) {
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) ?? url.match(/[?&]id=([a-zA-Z0-9_-]+)/)
+  const id = match?.[1]
+  return id ? `https://drive.google.com/file/d/${id}/preview` : url
+}
+
 export default function DocumentsPage() {
   const [docs, setDocs] = useState<Document[]>([])
   const [loading, setLoading] = useState(true)
@@ -425,11 +434,11 @@ export default function DocumentsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map(doc => {
                 const cfg = matiereConfig[doc.matiere] ?? defaultMatiereCfg
-                const visibleTags = doc.tags?.slice(0, 6) ?? []
+                const visibleTags = doc.tags?.slice(0, 3) ?? []
                 const extraTags = (doc.tags?.length ?? 0) - visibleTags.length
 
                 return (
-                  <a key={doc.id} href={doc.file_path} target="_blank" rel="noopener noreferrer" className="group block">
+                  <a key={doc.id} href={getDriveViewUrl(doc.file_path)} target="_blank" rel="noopener noreferrer" className="group block">
                     <Card className="h-full gap-2.5 rounded-lg border-border/60 p-3.5 shadow-none transition-colors hover:border-foreground/25 hover:bg-accent/40">
                       <div className="flex items-start gap-3">
                         <div className={`flex size-8 shrink-0 items-center justify-center rounded-md ${cfg.bg} ${cfg.text}`}>
