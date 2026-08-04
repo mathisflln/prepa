@@ -434,7 +434,7 @@ export default function DocumentsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map(doc => {
                 const cfg = matiereConfig[doc.matiere] ?? defaultMatiereCfg
-                const visibleTags = doc.tags?.slice(0, 3) ?? []
+                const visibleTags = doc.tags?.slice(0, 6) ?? []
                 const extraTags = (doc.tags?.length ?? 0) - visibleTags.length
 
                 return (
