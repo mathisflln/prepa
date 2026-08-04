@@ -47,7 +47,7 @@ export function SignupForm({
       return
     }
 
-    router.push('/documents')
+    router.push('/')
   }
 
   return (
