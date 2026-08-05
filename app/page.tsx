@@ -47,6 +47,12 @@ import {
 import { useRouter } from 'next/navigation'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import Link from 'next/link'
+import { CircleCheckIcon } from "lucide-react"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert"
 
 interface Document {
   id: string
@@ -389,6 +395,13 @@ export default function DocumentsPage() {
         </header>
 
         <div className="flex flex-1 flex-col gap-4 p-4 sm:p-6">
+
+        <Alert className=" border-green-200 bg-green-50 text-green-900 dark:border-green-900 dark:bg-green-950 dark:text-green-50">
+          <CircleCheckIcon />
+          <AlertTitle>À ce stade, tous les cours de SI, les DS et DM de Mathématiques ont été importés pour le niveau PTSI.</AlertTitle>
+          <AlertDescription>Il manque en SI : les TD, DS, DM, en Mathématiques : Cours, TD, en Physique : tout.</AlertDescription>
+        </Alert>
+          
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm text-muted-foreground">
               {loading ? 'Chargement…' : `${filtered.length} document${filtered.length > 1 ? 's' : ''}`}
