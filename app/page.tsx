@@ -150,34 +150,60 @@ export default function DocumentsPage() {
     setTags(prev => (prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]))
   }
 
-  const allTags = useMemo(() => {
-    const counts = new Map<string, number>()
-    docs.forEach(d => d.tags?.forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)))
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  }, [docs])
+  // Un document correspond aux filtres donnés. Chaque filtre est optionnel :
+  // on l'omet pour calculer le compte d'une facette "en ignorant sa propre dimension".
+  const matchesFilters = (
+    d: Document,
+    f: { level?: string | null; matiere?: string | null; type?: string | null; tags?: string[]; search?: string }
+  ) => {
+    if (f.level && d.level !== f.level) return false
+    if (f.matiere && d.matiere !== f.matiere) return false
+    if (f.type && d.type !== f.type) return false
+    if (f.tags && f.tags.length > 0 && !f.tags.every(t => d.tags?.includes(t))) return false
+    const q = f.search?.trim().toLowerCase()
+    if (q && !d.title.toLowerCase().includes(q) && !d.tags?.join(' ').toLowerCase().includes(q)) return false
+    return true
+  }
 
+  // Compteurs par facette : pour "Niveau", on applique tous les filtres
+  // SAUF le niveau lui-même, afin que le nombre affiché reflète ce que
+  // donnerait chaque option compte tenu des autres filtres déjà actifs.
   const counts = useMemo(() => {
     const byLevel: Record<string, number> = {}
+    levels.forEach(l => {
+      byLevel[l] = docs.filter(d => matchesFilters(d, { matiere, type, tags, search }) && d.level === l).length
+    })
     const byMatiere: Record<string, number> = {}
+    matieres.forEach(m => {
+      byMatiere[m] = docs.filter(d => matchesFilters(d, { level, type, tags, search }) && d.matiere === m).length
+    })
     const byType: Record<string, number> = {}
-    docs.forEach(d => {
-      byLevel[d.level] = (byLevel[d.level] ?? 0) + 1
-      byMatiere[d.matiere] = (byMatiere[d.matiere] ?? 0) + 1
-      byType[d.type] = (byType[d.type] ?? 0) + 1
+    types.forEach(t => {
+      byType[t] = docs.filter(d => matchesFilters(d, { level, matiere, tags, search }) && d.type === t).length
     })
     return { byLevel, byMatiere, byType }
-  }, [docs])
+  }, [docs, level, matiere, type, tags, search])
+
+  // Tags disponibles : comptés en tenant compte des autres filtres actifs
+  // (niveau, matière, type, recherche, et les AUTRES tags déjà sélectionnés).
+  // Un tag à 0 résultat est masqué, sauf s'il est déjà sélectionné (pour
+  // pouvoir le désélectionner).
+  const allTags = useMemo(() => {
+    const tagNames = new Set<string>()
+    docs.forEach(d => d.tags?.forEach(t => tagNames.add(t)))
+    const result: [string, number][] = []
+    tagNames.forEach(tag => {
+      const otherSelectedTags = tags.filter(t => t !== tag)
+      const count = docs.filter(
+        d => matchesFilters(d, { level, matiere, type, tags: otherSelectedTags, search }) && d.tags?.includes(tag)
+      ).length
+      if (count > 0 || tags.includes(tag)) result.push([tag, count])
+    })
+    return result.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  }, [docs, level, matiere, type, tags, search])
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    const result = docs.filter(d => {
-      if (level && d.level !== level) return false
-      if (matiere && d.matiere !== matiere) return false
-      if (type && d.type !== type) return false
-      if (tags.length > 0 && !tags.every(t => d.tags?.includes(t))) return false
-      if (q && !d.title.toLowerCase().includes(q) && !d.tags?.join(' ').toLowerCase().includes(q)) return false
-      return true
-    })
+    const result = docs.filter(d => matchesFilters(d, { level, matiere, type, tags, search }))
     return [...result].sort((a, b) => {
       if (sort === 'title-asc') return a.title.localeCompare(b.title)
       const diff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
