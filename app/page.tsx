@@ -447,6 +447,8 @@ export default function DocumentsPage() {
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-sm font-medium leading-snug">{doc.title}</p>
                           <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            {doc.matiere}
+                            <span className="text-border">·</span>
                             <span className={`size-1.5 rounded-full ${levelDot[doc.level] ?? 'bg-muted-foreground'}`} />
                             {doc.level}
                             <span className="text-border">·</span>
