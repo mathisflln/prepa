@@ -1,21 +1,19 @@
-# Next.js template
+# Cours de prépa
 
-This is a Next.js template with shadcn/ui.
+> Ce site est destiné à un usage privé.
 
-## Adding components
+Il permet d'accéder aux cours de prépa en filière PTSI/PT de manière numérique.
 
-To add components to your app, run the following command:
+Pour y accéder, il faut avoir un compte, qui s'obtient uniquement via invitation de l'administrateur.
 
-```bash
-npx shadcn@latest add button
-```
+## Template Next.js
 
-This will place the ui components in the `components` directory.
+Il s'agit d'un template Next.js avec shadcn/ui pour le design.
 
-## Using components
+## Déploiment
 
-To use the components in your app, import them as follows:
+Cette application est déployée avec Vercel.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+## Database
+
+La base de données est hébergée sur les serveurs de Supabase.
